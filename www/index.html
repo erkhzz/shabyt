@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Шабыт" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <title>ШАБЫТ — Ақындар ордасы</title>
+  <style>
+    :root {
+      --bg: #FAF6F0;
+      --surface: #FFFFFF;
+      --surface-alt: #F3ECE1;
+      --text: #1F1B18;
+      --muted: #6E6259;
+      --accent: #9A6B2F;
+      --accent-soft: rgba(154, 107, 47, 0.12);
+      --border: #E5DCD0;
+      --danger: #C2410C;
+      --safe-top: env(safe-area-inset-top, 20px);
+      --safe-bottom: env(safe-area-inset-bottom, 20px);
+    }
+    body.dark {
+      --bg: #161412;
+      --surface: #211E1B;
+      --surface-alt: #2B2623;
+      --text: #F2ECE4;
+      --muted: #A3988E;
+      --accent: #D9A760;
+      --accent-soft: rgba(217, 167, 96, 0.15);
+      --border: #332E2A;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      padding-top: calc(var(--safe-top) + 56px);
+      padding-bottom: calc(var(--safe-bottom) + 76px);
+      transition: background-color 0.25s, color 0.25s;
+      user-select: none;
+    }
+    .serif {
+      font-family: "New York", Georgia, "Times New Roman", serif;
+    }
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: calc(var(--safe-top) + 8px) 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(12px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-badge {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      background: #1C1917;
+      color: #E6B86A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      border: 1px solid #D4A359;
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .icon-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 16px;
+    }
+    .search-box {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      white-space: nowrap;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #FFF;
+      border-color: var(--accent);
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .genre-tag {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .poem-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin: 0 0 8px;
+    }
+    .poem-excerpt {
+      font-size: 15px;
+      line-height: 1.65;
+      white-space: pre-line;
+      color: var(--text);
+      user-select: text;
+    }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .action-group {
+      display: flex;
+      gap: 10px;
+    }
+    .pill-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .pill-btn.liked {
+      color: #DC2626;
+      border-color: rgba(220,38,38,0.3);
+      background: rgba(220,38,38,0.08);
+    }
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
+      font-family: inherit;
+    }
+    .textarea {
+      min-height: 190px;
+      line-height: 1.65;
+      resize: vertical;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #FFF;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .btn-secondary {
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    nav.tab-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 8px 8px calc(var(--safe-bottom) + 6px);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .tab-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .tab-item.active {
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .tab-icon { font-size: 20px; }
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: var(--bg);
+      padding: calc(var(--safe-top) + 12px) 16px calc(var(--safe-bottom) + 20px);
+      overflow-y: auto;
+    }
+    .modal.open { display: block; }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 64px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1C1917;
+      color: #FFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 80;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo-badge serif">Ш</div>
+      <div>
+        <div class="brand-title serif">ШАБЫТ</div>
+        <div class="brand-sub">Ақындар ордасы • iOS</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="icon-btn" onclick="openProfileModal()" title="Ақын профилі">👤</button>
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Түнгі режим">🌙</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast"></div>
+
+  <main class="container" id="appView"></main>
+
+  <nav class="tab-bar">
+    <button class="tab-item active" data-tab="feed" onclick="switchTab('feed')">
+      <span class="tab-icon">📜</span>
+      <span>Жыр таспасы</span>
+    </button>
+    <button class="tab-item" data-tab="write" onclick="switchTab('write')">
+      <span class="tab-icon">✍️</span>
+      <span>Өлең жазу</span>
+    </button>
+    <button class="tab-item" data-tab="mine" onclick="switchTab('mine')">
+      <span class="tab-icon">📚</span>
+      <span>Жырларым</span>
+    </button>
+    <button class="tab-item" data-tab="saved" onclick="switchTab('saved')">
+      <span class="tab-icon">🔖</span>
+      <span>Таңдаулы</span>
+    </button>
+  </nav>
+
+  <!-- Reader Modal -->
+  <div id="readerModal" class="modal">
+    <div class="container">
+      <div class="modal-header">
+        <button class="pill-btn" onclick="closeReader()">← Артқа</button>
+        <div style="display:flex; gap:8px;">
+          <button class="pill-btn" onclick="changeFontSize(-2)">A-</button>
+          <button class="pill-btn" onclick="changeFontSize(2)">A+</button>
+          <button class="pill-btn" onclick="copyCurrentPoem()">Көшіру</button>
+        </div>
+      </div>
+      <div id="readerContent"></div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="profileModal" class="modal">
+    <div class="container">
+      <div class="modal-header">
+        <strong style="font-size:18px;">Ақын профилі және Сақтық көшірме</strong>
+        <button class="pill-btn" onclick="closeProfileModal()">Жабу ✕</button>
+      </div>
+      <div class="card">
+        <div class="form-group">
+          <label class="form-label">Ақын есімі / Бүркеншік ат</label>
+          <input id="profName" class="input" placeholder="Мысалы: Абай Құнанбайұлы" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Қала / Өңір</label>
+          <input id="profCity" class="input" placeholder="Мысалы: Алматы" />
+        </div>
+        <button class="btn-primary" onclick="saveProfile()">Сақтау</button>
+      </div>
+      <div class="card">
+        <div style="font-weight:700; margin-bottom:6px;">Өлеңдер қорын сақтау (JSON)</div>
+        <div style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+          Барлық өлеңдеріңіз телефон жадында сақталады. Басқа құрылғыға көшіру үшін резервтік көшірме жасай аласыз.
+        </div>
+        <button class="btn-secondary" onclick="exportBackup()">⬇️ Көшірмені жүктеу</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GENRES = ["Барлығы", "Лирика", "Махаббат", "Туған жер", "Философия", "Арнау"];
+    const DEFAULT_POEMS = [
+      {
+        id: "p1",
+        title: "Өлең — сөздің патшасы",
+        author: "Абай Құнанбайұлы",
+        city: "Семей",
+        genre: "Философия",
+        content: "Өлең — сөздің патшасы, сөз сарасы,
+Қиыннан қиыстырар ер данасы.
+Тілге жеңіл, жүрекке жылы тиіп,
+Теп-тегіс жұмыр келсін айналасы.",
+        likes: 128,
+        liked: false,
+        saved: true,
+        isMine: false,
+        isDraft: false,
+        date: "Классика"
+      },
+      {
+        id: "p2",
+        title: "Алматы таңы",
+        author: "Жас Ақын",
+        city: "Алматы",
+        genre: "Туған жер",
+        content: "Алатаудың басынан нұр төгіліп,
+Күміс шыққа шомылды гүл көміліп.
+Жыр боп ақты жүректің сағынышы,
+Таңғы самал лебімен бір өріліп.",
+        likes: 24,
+        liked: false,
+        saved: false,
+        isMine: true,
+        isDraft: false,
+        date: "Бүгін"
+      }
+    ];
+
+    let state = {
+      tab: "feed",
+      genre: "Барлығы",
+      search: "",
+      fontSize: 17,
+      currentPoemId: null,
+      editingId: null,
+      profile: JSON.parse(localStorage.getItem("shabyt_profile") || '{"name":"Ерхан Амен","city":"Алматы"}'),
+      poems: JSON.parse(localStorage.getItem("shabyt_poems") || "null") || DEFAULT_POEMS
+    };
+
+    function persist() {
+      localStorage.setItem("shabyt_poems", JSON.stringify(state.poems));
+      localStorage.setItem("shabyt_profile", JSON.stringify(state.profile));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 2200);
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      const isDark = document.body.classList.contains("dark");
+      localStorage.setItem("shabyt_dark", isDark ? "1" : "0");
+      document.getElementById("themeBtn").textContent = isDark ? "☀️" : "🌙";
+    }
+    if (localStorage.getItem("shabyt_dark") === "1") {
+      document.body.classList.add("dark");
+      document.getElementById("themeBtn").textContent = "☀️";
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      if (tab !== "write") state.editingId = null;
+      document.querySelectorAll(".tab-item").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      render();
+    }
+
+    function toggleLike(id, e) {
+      e.stopPropagation();
+      const p = state.poems.find(x => x.id === id);
+      if (!p) return;
+      p.liked = !p.liked;
+      p.likes += p.liked ? 1 : -1;
+      persist();
+      render();
+    }
+
+    function toggleSave(id, e) {
+      e.stopPropagation();
+      const p = state.poems.find(x => x.id === id);
+      if (!p) return;
+      p.saved = !p.saved;
+      persist();
+      showToast(p.saved ? "Таңдаулыларға сақталды" : "Таңдаулылардан алынды");
+      render();
+    }
+
+    function deletePoem(id, e) {
+      e.stopPropagation();
+      state.poems = state.poems.filter(x => x.id !== id);
+      persist();
+      showToast("Өлең өшірілді");
+      render();
+    }
+
+    function editPoem(id, e) {
+      e.stopPropagation();
+      state.editingId = id;
+      state.tab = "write";
+      document.querySelectorAll(".tab-item").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === "write");
+      });
+      render();
+    }
+
+    function savePoem(isDraft) {
+      const title = document.getElementById("inTitle").value.trim();
+      const author = document.getElementById("inAuthor").value.trim() || state.profile.name;
+      const city = document.getElementById("inCity").value.trim() || state.profile.city;
+      const genre = document.getElementById("inGenre").value;
+      const content = document.getElementById("inContent").value.trim();
+
+      if (!title || !content) {
+        showToast("Тақырып пен өлең мәтінін жазыңыз!");
+        return;
+      }
+
+      if (state.editingId) {
+        const idx = state.poems.findIndex(x => x.id === state.editingId);
+        if (idx !== -1) {
+          state.poems[idx] = { ...state.poems[idx], title, author, city, genre, content, isDraft };
+        }
+        state.editingId = null;
+      } else {
+        state.poems.unshift({
+          id: "p_" + Date.now(),
+          title, author, city, genre, content,
+          likes: 1,
+          liked: true,
+          saved: false,
+          isMine: true,
+          isDraft,
+          date: new Date().toLocaleDateString("kk-KZ")
+        });
+      }
+      persist();
+      showToast(isDraft ? "Қаралама сақталды" : "Өлең сәтті жарияланды!");
+      switchTab(isDraft ? "mine" : "feed");
+    }
+
+    function openReader(id) {
+      const p = state.poems.find(x => x.id === id);
+      if (!p) return;
+      state.currentPoemId = id;
+      renderReader();
+      document.getElementById("readerModal").classList.add("open");
+    }
+
+    function renderReader() {
+      const p = state.poems.find(x => x.id === state.currentPoemId);
+      if (!p) return;
+      document.getElementById("readerContent").innerHTML = `
+        <div class="card">
+          <div class="card-meta">
+            <span class="genre-tag">${p.genre}</span>
+            <span>${p.city} • ${p.date}</span>
+          </div>
+          <h1 class="serif" style="font-size:24px; margin:8px 0 4px;">${p.title}</h1>
+          <div style="color:var(--accent); font-weight:600; margin-bottom:18px;">${p.author}</div>
+          <div class="serif" style="font-size:${state.fontSize}px; line-height:1.8; white-space:pre-line; user-select:text;">${p.content}</div>
+        </div>
+      `;
+    }
+
+    function changeFontSize(delta) {
+      state.fontSize = Math.min(26, Math.max(14, state.fontSize + delta));
+      renderReader();
+    }
+
+    function copyCurrentPoem() {
+      const p = state.poems.find(x => x.id === state.currentPoemId);
+      if (!p) return;
+      navigator.clipboard?.writeText(`${p.title}
+
+${p.content}
+
+© ${p.author}`);
+      showToast("Өлең мәтіні көшірілді");
+    }
+
+    function closeReader() {
+      document.getElementById("readerModal").classList.remove("open");
+    }
+
+    function openProfileModal() {
+      document.getElementById("profName").value = state.profile.name;
+      document.getElementById("profCity").value = state.profile.city;
+      document.getElementById("profileModal").classList.add("open");
+    }
+
+    function closeProfileModal() {
+      document.getElementById("profileModal").classList.remove("open");
+    }
+
+    function saveProfile() {
+      state.profile.name = document.getElementById("profName").value.trim() || "Ақын";
+      state.profile.city = document.getElementById("profCity").value.trim() || "Қазақстан";
+      persist();
+      closeProfileModal();
+      showToast("Профиль сақталды");
+      render();
+    }
+
+    function exportBackup() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state.poems, null, 2));
+      const a = document.createElement("a");
+      a.href = dataStr;
+      a.download = "shabyt_olender.json";
+      a.click();
+    }
+
+    function renderPoemCard(p, showManage = false) {
+      const preview = p.content.split("
+").slice(0, 4).join("
+");
+      return `
+        <article class="card" onclick="openReader('${p.id}')">
+          <div class="card-meta">
+            <span class="genre-tag">${p.genre}${p.isDraft ? " • Қаралама" : ""}</span>
+            <span>${p.author} • ${p.city}</span>
+          </div>
+          <h3 class="poem-title serif">${p.title}</h3>
+          <div class="poem-excerpt serif">${preview}</div>
+          <div class="card-footer">
+            <div class="action-group">
+              <button class="pill-btn ${p.liked ? "liked" : ""}" onclick="toggleLike('${p.id}', event)">❤️ ${p.likes}</button>
+              <button class="pill-btn" onclick="toggleSave('${p.id}', event)">${p.saved ? "🔖 Сақталды" : "🔖 Сақтау"}</button>
+            </div>
+            ${showManage ? `
+              <div class="action-group">
+                <button class="pill-btn" onclick="editPoem('${p.id}', event)">✏️</button>
+                <button class="pill-btn" style="color:var(--danger)" onclick="deletePoem('${p.id}', event)">🗑️</button>
+              </div>
+            ` : `<span style="font-size:12px; color:var(--accent); font-weight:600;">Оқу →</span>`}
+          </div>
+        </article>
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById("appView");
+      if (state.tab === "feed") {
+        const list = state.poems.filter(p => !p.isDraft &&
+          (state.genre === "Барлығы" || p.genre === state.genre) &&
+          (p.title.toLowerCase().includes(state.search.toLowerCase()) ||
+           p.author.toLowerCase().includes(state.search.toLowerCase()) ||
+           p.content.toLowerCase().includes(state.search.toLowerCase()))
+        );
+        root.innerHTML = `
+          <input class="search-box" placeholder="Өлең немесе ақын іздеу..." value="${state.search}" oninput="state.search=this.value; render();" />
+          <div class="chips">
+            ${GENRES.map(g => `<button class="chip ${state.genre === g ? "active" : ""}" onclick="state.genre='${g}'; render();">${g}</button>`).join("")}
+          </div>
+          ${list.length ? list.map(p => renderPoemCard(p, p.isMine)).join("") : `<div class="card" style="text-align:center; color:var(--muted);">Өлең табылмады</div>`}
+        `;
+      } else if (state.tab === "write") {
+        const editing = state.editingId ? state.poems.find(x => x.id === state.editingId) : null;
+        root.innerHTML = `
+          <div class="card">
+            <h2 class="serif" style="margin-top:0;">${editing ? "Өлеңді өңдеу" : "Жаңа өлең жазу"}</h2>
+            <div class="form-group">
+              <label class="form-label">Өлең тақырыбы</label>
+              <input id="inTitle" class="input" placeholder="Мысалы: Көктем лебі" value="${editing ? editing.title : ""}" />
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div class="form-group">
+                <label class="form-label">Автор</label>
+                <input id="inAuthor" class="input" value="${editing ? editing.author : state.profile.name}" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Қала</label>
+                <input id="inCity" class="input" value="${editing ? editing.city : state.profile.city}" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Жанр</label>
+              <select id="inGenre" class="select">
+                ${GENRES.slice(1).map(g => `<option value="${g}" ${editing && editing.genre === g ? "selected" : ""}>${g}</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Өлең шумақтары</label>
+              <textarea id="inContent" class="textarea serif" placeholder="Жүректен шыққан жыр жолдарын осында жазыңыз...">${editing ? editing.content : ""}</textarea>
+            </div>
+            <button class="btn-primary" onclick="savePoem(false)">Жариялау</button>
+            <button class="btn-secondary" onclick="savePoem(true)">Қаралама ретінде сақтау</button>
+          </div>
+        `;
+      } else if (state.tab === "mine") {
+        const mine = state.poems.filter(p => p.isMine);
+        root.innerHTML = `
+          <h2 class="serif" style="margin:4px 0 12px;">Менің жырларым (${mine.length})</h2>
+          ${mine.length ? mine.map(p => renderPoemCard(p, true)).join("") : `<div class="card" style="text-align:center; color:var(--muted);">Әзірге өз өлеңдеріңіз жоқ. «Өлең жазу» бөлімінен бастаңыз!</div>`}
+        `;
+      } else if (state.tab === "saved") {
+        const saved = state.poems.filter(p => p.saved);
+        root.innerHTML = `
+          <h2 class="serif" style="margin:4px 0 12px;">Таңдаулы өлеңдер (${saved.length})</h2>
+          ${saved.length ? saved.map(p => renderPoemCard(p, false)).join("") : `<div class="card" style="text-align:center; color:var(--muted);">Таңдаулы өлеңдер тізімі бос</div>`}
+        `;
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
